@@ -1,0 +1,58 @@
+MACHINE LEARNING REPORT
+============================================================
+Target: Survival_Status. Excluded: Organism_ID, Fitness_Score, generation and parent IDs.
+Class balance: 63 survived, 137 not (31.5% positive).
+Models use balanced class weights where supported; tuning is nested inside CV.
+
+NESTED CROSS-VALIDATION (training set)
+                    Model  CV_Accuracy  CV_F1  CV_ROC_AUC  CV_ROC_AUC_SD
+      Logistic Regression        0.823  0.742       0.890          0.062
+            Random Forest        0.803  0.706       0.885          0.059
+        Gradient Boosting        0.793  0.649       0.873          0.065
+            Decision Tree        0.753  0.675       0.780          0.078
+Baseline (majority class)        0.687  0.000       0.500          0.000
+
+HOLD-OUT TEST (50 organisms)
+                    Model  Accuracy  Precision  Recall    F1  ROC_AUC
+      Logistic Regression      0.84      0.722   0.812 0.765    0.906
+            Random Forest      0.80      0.650   0.812 0.722    0.917
+        Gradient Boosting      0.80      0.688   0.688 0.688    0.903
+            Decision Tree      0.72      0.542   0.812 0.650    0.817
+Baseline (majority class)      0.68      0.000   0.000 0.000    0.500
+
+Selected by CV ROC-AUC, not test score: Logistic Regression {'C': 1.0}
+Confusion matrix [[TN FP],[FN TP]]: [[29, 5], [3, 13]]
+
+WHY THIS MODEL
+Logistic Regression had the highest CV ROC-AUC (0.890), 0.005 ahead of Random Forest (0.885).
+That gap is within one CV standard deviation (0.062), so the two are not distinguishable on this data.
+An additive model explains R2 = 0.79 of Fitness_Score, and survival is a cutoff on that score, so most of the signal is linear in these features.
+That favours a low-variance linear model on only 150 training records.
+
+PERMUTATION IMPORTANCE ON TEST SET (ROC-AUC drop)
+Critical_Region_Hit    0.2065
+Interaction_Type       0.0892
+Mutation_Type          0.0449
+GC_Content             0.0158
+Frac_C                 0.0113
+Frac_A                 0.0063
+Frac_T                 0.0060
+Frac_G                 0.0024
+Longest_Homopolymer    0.0015
+Species               -0.0003
+Environment           -0.0040
+Mutation_Position     -0.0044
+Mutation_Count        -0.0050
+
+LEAKAGE INVESTIGATION
+A one-split tree on Fitness_Score alone reaches accuracy 1.000, splitting at 54.5.
+Survival is therefore a deterministic rule on Fitness_Score, which is why it is excluded.
+
+SIMULATION-TO-DATASET TEST
+Trained on 1000 organisms from simulated generations 1-5, tested on all 200 dataset records.
+Accuracy 0.755, F1 0.632, ROC-AUC 0.820.
+Founders come from the dataset, so this is a consistency check, not independent validation.
+
+LIMITATIONS
+200 synthetic records give wide uncertainty; a hold-out of this size can shift several points by split.
+The result says nothing about real organisms and is not biologically validated.

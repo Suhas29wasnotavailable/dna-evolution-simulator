@@ -1,0 +1,72 @@
+SIMULATION SUMMARY
+============================================================
+Synthetic sequences and simplified, configurable fitness rules. Results describe this model only and are not biological predictions about real organisms.
+
+Population 200, generations 50, mutation rate 0.05, threshold selection at 55, environment mixed, seed 42
+
+Overall survival: 74.20%
+Fitness: 50.26 to 65.52
+Dominant species: A {'A': 200, 'B': 0}
+Extinctions: [{'Species': 'B', 'Generation': 37}]
+Rescued organisms: 0
+
+INTERPRETATION
+- Mean fitness rose from 50.3 to 65.5 (+15.3) while survival moved from 34.0% to 78.1%.
+- Generation 1 survival (34.0%) compares with 31.5% in the supplied dataset; mean fitness 50.3 vs 47.9.
+- Of 6553 mutations, 60.4% were harmful, 17.9% beneficial and 21.7% neutral under the model's context rules.
+- Frameshift indels were more costly than other mutations (mean change -6.66 vs -3.20).
+- The factor most strongly associated with survival was Interaction_Type (Cramer's V = 0.26).
+- Cold was the most favourable environment (86.5% survival) and High Competition the least (57.4%).
+- Extinction occurred: species B at generation 37.
+- Genetic diversity fell (1.72 to 1.55 bits per position).
+
+MUTATION IMPACT (fitness change from sequence context)
+               Events  Mean_Delta  Beneficial_Pct  Harmful_Pct  Neutral_Pct
+mutation_type                                                              
+Deletion         1856       -7.08           30.77        67.94         1.29
+Insertion        2662       -6.32           18.56        80.35         1.09
+Substitution     2035       -1.75            5.41        27.27        67.32
+
+Mean fitness change, frameshift vs other
+frameshift
+False   -3.20
+True    -6.66
+
+SURVIVAL BY MUTATION TYPE (organisms mutated that generation)
+               Count  Mean_Fitness  Survival_Pct
+Mutation_Type                                   
+Substitution    1528         63.84         74.67
+Insertion       1952         58.24         60.30
+Deletion        1377         57.86         57.37
+Organisms with no new mutation: 83.84% survival
+
+SURVIVAL BY CRITICAL-REGION HIT
+                     Count  Mean_Fitness  Survival_Pct
+Critical_Region_Hit                                   
+0                     1947         61.77         68.57
+1                     2910         58.64         60.93
+
+SURVIVAL BY ENVIRONMENT
+                   Count  Mean_Fitness  Survival_Pct
+Environment                                         
+Cold                2221         71.06         86.49
+Hot                 2193         65.37         78.25
+Normal              2109         63.91         75.68
+Resource Scarcity   1520         62.01         69.93
+High Competition    1957         56.49         57.43
+
+SURVIVAL BY INTERACTION
+                  Count  Mean_Fitness  Survival_Pct
+Interaction_Type                                   
+Cooperation        2554         73.81         91.15
+Isolation          4344         62.47         73.55
+Symbiosis           618         61.11         68.93
+Competition        2484         57.61         59.22
+
+ASSOCIATION TESTS
+             Factor     Chi2  Chi2_p  Cramers_V  ANOVA_F  ANOVA_p
+   Interaction_Type 684.4800     0.0     0.2616 781.1226      0.0
+      Mutation_Type 650.7516     0.0     0.2551 389.2328      0.0
+        Environment 498.2701     0.0     0.2232 344.0389      0.0
+Critical_Region_Hit 376.6877     0.0     0.1941 677.3915      0.0
+Tests pool organisms across generations, so rows are not independent; treat p-values as descriptive.

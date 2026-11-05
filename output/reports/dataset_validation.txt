@@ -1,0 +1,117 @@
+DATASET VALIDATION REPORT
+============================================================
+Source: Synthetic_DNA_Evolution_Dataset.xlsx (not modified). This is a cross-sectional
+dataset; it contains no generation or parent-offspring history.
+
+Organisms: 200  Species: 2
+Recorded mutation type: 149  None: 51
+Survivors: 63 (31.5%)
+Fitness: mean 47.85, range 20-78
+Mean GC: 0.508
+
+STRUCTURAL CHECKS: PASSED
+  Missing values: 0
+  Duplicate Organism_ID: 0
+  Invalid DNA sequences: 0
+  GC_Content mismatch vs sequence: 0
+  Unknown Mutation_Type: 0
+  Unknown Environment: 0
+  Unknown Interaction_Type: 0
+  Survival_Status not 0/1: 0
+
+LOGICAL CONSISTENCY (flagged, not corrected)
+  Mutation_Type None but Mutation_Count > 0: 41
+  Mutation_Type None but Critical_Region_Hit = 1: 25
+  Mutation_Type None but Mutation_Position set: 51
+  Typed mutation but Mutation_Count = 0: 19
+  Indel record with unchanged reference length: 102
+  Survival disagrees with Fitness >= threshold: 0
+
+Survival_Status is a deterministic function of Fitness_Score when the last check is 0.
+
+SURVIVAL BY FACTOR
+
+Mutation_Type
+               Count  Mean_Fitness  Survival_Pct
+Mutation_Type                                   
+None              51         55.20         54.90
+Substitution      47         50.49         31.91
+Insertion         60         43.27         20.00
+Deletion          42         42.52         19.05
+
+Critical_Region_Hit
+                     Count  Mean_Fitness  Survival_Pct
+Critical_Region_Hit                                   
+0                       93         55.25         53.76
+1                      107         41.42         12.15
+
+Environment
+                   Count  Mean_Fitness  Survival_Pct
+Environment                                         
+Cold                  46         52.33         45.65
+Resource Scarcity     29         48.86         34.48
+High Competition      39         46.82         30.77
+Normal                42         47.14         28.57
+Hot                   44         44.09         18.18
+
+Interaction_Type
+                  Count  Mean_Fitness  Survival_Pct
+Interaction_Type                                   
+Cooperation          50         58.48         62.00
+Symbiosis            49         45.71         30.61
+Isolation            51         45.00         23.53
+Competition          50         42.22         10.00
+
+Species
+         Count  Mean_Fitness  Survival_Pct
+Species                                   
+B           97         48.93         38.14
+A          103         46.83         25.24
+
+ASSOCIATION TESTS
+             Factor    Chi2  Chi2_p  Cramers_V  ANOVA_F  ANOVA_p
+Critical_Region_Hit 38.0259  0.0000     0.4360  84.8172   0.0000
+   Interaction_Type 33.7869  0.0000     0.4110  21.5698   0.0000
+      Mutation_Type 19.6436  0.0002     0.3134  13.8010   0.0000
+        Environment  8.1829  0.0851     0.2023   2.6503   0.0346
+            Species  3.2789  0.0702     0.1280   1.3754   0.2423
+
+OLS EFFECT ESTIMATES ON FITNESS (R2 = 0.788, residual SD = 5.81)
+Reference levels: Species A, no mutation, Normal, Isolation. Basis of [dataset] values in config.py.
+Species_B                        -0.36
+Mutation_Type_Deletion          -11.52
+Mutation_Type_Insertion          -7.24
+Mutation_Type_Substitution       -2.94
+Environment_Cold                  2.52
+Environment_High Competition     -1.11
+Environment_Hot                  -1.68
+Environment_Resource Scarcity     0.77
+Interaction_Type_Competition     -4.29
+Interaction_Type_Cooperation     11.71
+Interaction_Type_Symbiosis       -1.78
+Critical_Region_Hit             -14.27
+Mutation_Count                   -0.09
+GC_Content                       24.57
+
+FITNESS-ON-GC SLOPE WITHIN EACH ENVIRONMENT
+Cold                 66.1
+High Competition    -12.5
+Hot                  29.5
+Normal               12.1
+Resource Scarcity    31.9
+
+PRESENTATION NUMBERS RECOMPUTED
+                             Claim  Slide  Computed  Match
+                Overall survival %  31.50     31.50   True
+            Cooperation survival %  62.00     62.00   True
+            Competition survival %  10.00     10.00   True
+Critical region not hit survival %  54.00     53.76   True
+    Critical region hit survival %  12.00     12.15   True
+                   Cold survival %  46.00     45.65   True
+                    Hot survival %  18.00     18.18   True
+           Substitution survival %  32.00     31.91   True
+              Insertion survival %  20.00     20.00   True
+               Deletion survival %  19.00     19.05   True
+     Mean fitness, no critical hit  55.20     55.25   True
+        Mean fitness, critical hit  41.40     41.42   True
+    Fitness-survival correlation r   0.77      0.77   True
