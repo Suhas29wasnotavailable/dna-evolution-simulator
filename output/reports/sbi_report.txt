@@ -1,0 +1,39 @@
+SIMULATION-BASED INFERENCE
+==============================================================================
+Simulations: 20,000 for training, 300 held out (1544 s to simulate, NRE trained in 16 s).
+Each simulation: 200 organisms, 30 generations, summarised by 14 statistics.
+Errors and widths are shares of the prior range; a posterior equal to the prior scores
+about 0.25 error and 0.90 width. Coverage should equal the nominal level.
+
+Rejection ABC, nearest 1%
+  parameter              error  90% width  50% cov.  90% cov.   SBC p
+  log mutation rate      0.028      0.203       79%       98%    0.00
+  fitness threshold      0.033      0.307       88%       98%    0.00
+  noise SD               0.219      0.877       57%       93%    0.31
+  inference time per observation: 2.4 ms
+
+Rejection ABC, nearest 0.2%
+  parameter              error  90% width  50% cov.  90% cov.   SBC p
+  log mutation rate      0.027      0.166       69%       97%    0.00
+  fitness threshold      0.028      0.235       81%       98%    0.00
+  noise SD               0.200      0.840       54%       91%    0.25
+  inference time per observation: 2.2 ms
+
+Neural ratio estimation
+  parameter              error  90% width  50% cov.  90% cov.   SBC p
+  log mutation rate      0.013      0.060       56%       92%    0.00
+  fitness threshold      0.020      0.076       44%       86%    0.00
+  noise SD               0.155      0.558       48%       86%    0.00
+  inference time per observation: 25.0 ms
+
+NRE, ensemble of 5
+  parameter              error  90% width  50% cov.  90% cov.   SBC p
+  log mutation rate      0.010      0.068       76%       98%    0.00
+  fitness threshold      0.018      0.087       59%       94%    0.25
+  noise SD               0.140      0.628       59%       93%    0.12
+  inference time per observation: 141.4 ms
+
+NRE error by training-bank size (log rate / threshold / noise):
+   1,000 simulations: 0.028 / 0.025 / 0.188
+   5,000 simulations: 0.024 / 0.024 / 0.172
+  20,000 simulations: 0.013 / 0.020 / 0.155
