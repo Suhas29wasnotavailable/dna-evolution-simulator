@@ -19,6 +19,7 @@ python main.py --analyze-dataset
 python main.py --ml-analysis
 python main.py --experiments
 pytest tests/
+python main.py --sbi               # simulation-based inference (see below)
 ```
 
 Other options: `--threshold`, `--selection {threshold,proportionate}`,
@@ -28,6 +29,48 @@ Other options: `--threshold`, `--selection {threshold,proportionate}`,
 
 Passing only simulation parameters runs dataset validation and that simulation, without
 the ML and experiment stages.
+
+## Simulation-based inference: reading the parameters back off a population
+
+The simulator turns parameters into a population's history. Inference asks the reverse: **given
+what a population did, which mutation rate, survival threshold and phenotypic noise produced it?**
+There is no likelihood to write down for an agent-based simulator like this, which is exactly the
+setting simulation-based inference exists for.
+
+```bash
+python main.py --sbi          # about 25 minutes the first time; the simulation bank is cached
+```
+
+20,000 simulated populations (30 generations, summarised by 14 statistics a field study could
+measure) train each method. Each is then scored on 300 *held-out* populations whose true parameters
+it never saw ([`output/reports/sbi_report.txt`](output/reports/sbi_report.txt)):
+
+| Method | Error: mutation rate / threshold / noise | 90% interval width | 90% interval coverage | Per observation |
+|---|---|---|---|---|
+| Rejection ABC, nearest 0.2% | 0.027 / 0.028 / 0.200 | 0.17 / 0.24 / 0.84 | 97% / 98% / 91% | 2 ms |
+| Neural ratio estimation (NRE) | 0.013 / 0.020 / 0.155 | 0.06 / 0.08 / 0.56 | 92% / 86% / 86% | 25 ms |
+| **NRE, ensemble of 5** | **0.010 / 0.018 / 0.140** | 0.07 / 0.09 / 0.63 | **98% / 94% / 93%** | 141 ms |
+
+<sub>Errors and widths are shares of the prior range (a posterior equal to the prior scores about
+0.25 and 0.90). Coverage should be at least the nominal 90%.</sub>
+
+- **Amortised neural inference is far sharper than ABC.** Neural ratio estimation (Hermans et al.,
+  2020) trains a classifier to tell matched (parameters, data) pairs from shuffled ones, and its
+  logit is the likelihood-to-evidence ratio. It halves the mutation-rate error with intervals 3–4×
+  narrower, and needs no new simulations for a new observation.
+- **A single network is overconfident, and the ensemble fixes it.** One NRE's 90% intervals contain
+  the truth only 86% of the time, the failure Hermans et al. (2022) document as "a trust crisis in
+  simulation-based inference". Averaging five independently trained estimators brings coverage to
+  93–98%, passes simulation-based calibration (Talts et al., 2018) for two of the three parameters,
+  and is also the most accurate method.
+- **Phenotypic noise is barely identifiable.** Every method's interval for it spans most of the
+  prior. The summaries carry little information about noise, and the honest answer is a wide
+  posterior, which the calibrated methods give.
+- **Data efficiency.** NRE trained on 1,000 simulations already matches ABC run on 20,000 for the
+  mutation rate (0.028).
+
+Figures: `output/plots/sbi_calibration.png` (rank-CDF calibration per parameter) and
+`output/plots/sbi_posterior_example.png`.
 
 ## Pipeline
 

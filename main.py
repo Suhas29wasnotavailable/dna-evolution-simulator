@@ -37,6 +37,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--analyze-dataset", action="store_true", help="run dataset analysis only")
     parser.add_argument("--ml-analysis", action="store_true", help="run machine learning analysis only")
     parser.add_argument("--experiments", action="store_true", help="run controlled experiments only")
+    parser.add_argument("--sbi", action="store_true",
+                        help="simulation-based inference: recover the simulator's parameters from "
+                             "what a population did (about 10 minutes)")
+    parser.add_argument("--sbi-simulations", type=int, default=20_000,
+                        help="training simulations for --sbi (default 20000)")
     parser.add_argument("--quiet", action="store_true", help="hide generation-by-generation output")
     parser.add_argument("--dataset", type=Path, default=DATASET_PATH, help="path to the dataset workbook")
     parser.add_argument("--output", type=Path, default=OUTPUT_DIR, help="output directory")
@@ -131,6 +136,11 @@ def main() -> int:
         directory.mkdir(parents=True, exist_ok=True)
 
     reporting.show_banner()
+    if args.sbi:
+        from src.inference.run import main as sbi_main
+        sbi_main(n_train=args.sbi_simulations)
+        console.print(f"\n[green]Done[/] in {time.perf_counter() - started:.1f}s.")
+        return 0
     selected = args.analyze_dataset or args.ml_analysis or args.experiments
     full_pipeline = not selected and not simulation_requested(args)
 
