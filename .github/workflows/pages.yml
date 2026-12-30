@@ -1,0 +1,41 @@
+name: Live demo
+
+# Publishes web/index.html to GitHub Pages with config.py, src/ and the dataset beside it. The page
+# runs the simulation engine unchanged in the browser with Pyodide, so the demo is the code on main.
+on:
+  push:
+    branches: [main]
+    paths: [web/**, config.py, src/**, data/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/app
+          cp web/index.html _site/
+          find config.py src data -type f \( -name '*.py' -o -name '*.xlsx' \) -not -path '*/__pycache__/*' \
+            | sort > files.txt
+          while read -r f; do mkdir -p "_site/app/$(dirname "$f")"; cp "$f" "_site/app/$f"; done < files.txt
+          python3 -c "import json; print(json.dumps(open('files.txt').read().split()))" > _site/files.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

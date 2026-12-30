@@ -3,6 +3,8 @@
 Terminal-based evolutionary simulation, statistical analysis and survival prediction.
 Minor project, Department of Computer Science, MIT Bengaluru.
 
+**[▶ Run the simulation live](https://suhas29wasnotavailable.github.io/dna-evolution-simulator/)**: set the population, mutation rate, selection and environment, and watch fitness, survival and the two species compete across generations. The engine runs unchanged in your browser.
+
 > **Scope.** Sequences are synthetic and every fitness rule is a simplified, configurable
 > assumption. Results describe this model only. They are not biological predictions, and
 > the ML results are not validated on real organisms.
