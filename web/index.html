@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Evolution Simulator</title>
+<meta name="description" content="Run the DNA evolution simulation in your browser: mutation, selection and survival across generations.">
+<style>
+  :root {
+    --bg: #f6f7f5; --panel: #fff; --ink: #1b1e1c; --muted: #5d6560; --line: #e0e4e0; --code: #eef1ee;
+    --accent: #2e7d5b; --accent-ink: #fff;
+    --c1: #2e7d5b; --c2: #3b6fd6; --c3: #c0503a; --c4: #a7a9a6; --c5: #b9861d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111412; --panel: #191d1a; --ink: #e5e8e6; --muted: #9aa39d; --line: #2a302c; --code: #212622;
+      --accent: #6fcf9f; --accent-ink: #0c1a13;
+      --c1: #6fcf9f; --c2: #84a9ff; --c3: #ff8f7a; --c4: #6f7672; --c5: #f0c05a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+  h1 { font-size: 25px; margin: 0; letter-spacing: -0.01em; }
+  header a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .lede { color: var(--muted); margin: 6px 0 20px; max-width: 800px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+  label { font-size: 12px; color: var(--muted); display: block; }
+  input, select { width: 100%; margin-top: 4px; font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 7px;
+                  border: 1px solid var(--line); background: var(--code); color: var(--ink); }
+  .check { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink); }
+  .check input { width: auto; margin: 0; }
+  #run { font: inherit; font-weight: 600; padding: 8px 18px; border: 0; border-radius: 8px; cursor: pointer;
+         background: var(--accent); color: var(--accent-ink); }
+  #run:disabled { opacity: .55; cursor: progress; }
+  #status { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+  .tile .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile .k { font-size: 12px; color: var(--muted); }
+  .charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 820px) { .charts { grid-template-columns: 1fr; } }
+  .charts h2, h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+  .chart { position: relative; height: 240px; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.seq { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .Beneficial { color: var(--c1); } .Harmful { color: var(--c3); } .Neutral { color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 24px; max-width: 800px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>DNA Evolution Simulator</h1>
+    <a href="https://github.com/Suhas29wasnotavailable/dna-evolution-simulator">Source on GitHub →</a>
+  </header>
+  <p class="lede">Two species of synthetic DNA mutate (substitutions, insertions, deletions), interact, face changing
+    environments and are selected on fitness, generation after generation. Set the parameters and run the project's
+    simulation engine, unchanged, in your browser.</p>
+
+  <section class="panel">
+    <div class="controls">
+      <label>Population<input id="population" type="number" min="2" max="1000" value="200"></label>
+      <label>Generations<input id="generations" type="number" min="1" max="200" value="50"></label>
+      <label>Mutation rate (per base)<input id="mutation_rate" type="number" min="0" max="1" step="0.01" value="0.05"></label>
+      <label>Fitness threshold<input id="fitness_threshold" type="number" min="0" max="100" step="1" value="55"></label>
+      <label>Selection<select id="selection_strategy"><option value="threshold">Threshold</option><option value="proportionate">Fitness-proportionate</option></select></label>
+      <label>Environment<select id="environment_mode">
+        <option value="mixed">Mixed</option><option value="cycling">Cycling</option><option>Cold</option><option>Normal</option>
+        <option>Hot</option><option>High Competition</option><option>Resource Scarcity</option></select></label>
+      <label>Seed<input id="seed" type="number" value="42"></label>
+      <label class="check"><input id="allow_extinction" type="checkbox"> Allow extinction</label>
+      <div><button id="run" disabled>Loading…</button></div>
+    </div>
+    <div id="status">Starting Python in the browser (first load ~15 s)…</div>
+  </section>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="charts">
+    <section class="panel"><h2>Fitness</h2><div class="chart"><canvas id="fitness"></canvas></div></section>
+    <section class="panel"><h2>Survival rate and genetic diversity</h2><div class="chart"><canvas id="survival"></canvas></div></section>
+    <section class="panel"><h2>Population by species</h2><div class="chart"><canvas id="species"></canvas></div></section>
+    <section class="panel"><h2>Mutation impact per generation</h2><div class="chart"><canvas id="impact"></canvas></div></section>
+  </div>
+
+  <section class="panel" style="margin-top:16px">
+    <h2>Last mutations</h2>
+    <div class="tablewrap"><table id="mutations"></table></div>
+  </section>
+
+  <footer>Sequences are synthetic and every fitness rule is a simplified, configurable assumption, so results describe
+    this model only, not real biology. Founders come from the project's dataset
+    (<code>Synthetic_DNA_Evolution_Dataset.xlsx</code>). The same seed gives the same run as
+    <code>python main.py --seed …</code> on a laptop.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let py, charts = {};
+
+function chart(id, type, labels, datasets, opts = {}) {
+  charts[id]?.destroy();
+  Chart.defaults.color = css("--muted");
+  Chart.defaults.borderColor = css("--line");
+  Chart.defaults.font.family = "system-ui, sans-serif";
+  charts[id] = new Chart($(id), {
+    type, data: { labels, datasets },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { labels: { boxWidth: 10, boxHeight: 10 } } },
+      elements: { point: { radius: 0 }, line: { borderWidth: 2, tension: 0.25 } },
+      scales: { x: { title: { display: true, text: "Generation" }, stacked: opts.stacked, grid: { display: false } },
+                y: { stacked: opts.stacked, beginAtZero: opts.zero ?? false, ...(opts.y || {}) },
+                ...(opts.extra || {}) } },
+  });
+}
+
+function render(r) {
+  const s = r.stats, g = s.Generation;
+  const last = (k) => s[k][s[k].length - 1];
+  const tiles = [
+    ["Final average fitness", last("Average_Fitness").toFixed(1), `from ${s.Average_Fitness[0].toFixed(1)} in generation 1`],
+    ["Final survival rate", last("Survival_Rate").toFixed(1) + "%", `${last("Survivors")} of ${last("Population")}`],
+    ["Mutations", r.mutations_total.toLocaleString(), `${r.beneficial_share}% beneficial · ${r.harmful_share}% harmful`],
+    ["Species at the end", r.species_end, r.collapsed_at ? `collapsed at generation ${r.collapsed_at}` : (r.rescued ? `${r.rescued} rescued from extinction` : "no rescue needed")],
+  ];
+  $("tiles").innerHTML = tiles.map(([k, v, sub]) => `<div class="panel tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="k">${esc(sub)}</div></div>`).join("");
+
+  const thr = +$("fitness_threshold").value;
+  chart("fitness", "line", g, [
+    { label: "Average", data: s.Average_Fitness, borderColor: css("--c1") },
+    { label: "Max", data: s.Max_Fitness, borderColor: css("--c2") },
+    { label: "Min", data: s.Min_Fitness, borderColor: css("--c3") },
+    { label: "Threshold", data: g.map(() => thr), borderColor: css("--c4"), borderDash: [5, 4], borderWidth: 1.5 },
+  ], { y: { min: 0, max: 100 } });
+  chart("survival", "line", g, [
+    { label: "Survival rate (%)", data: s.Survival_Rate, borderColor: css("--c1"), yAxisID: "y" },
+    { label: "Genetic diversity (Shannon)", data: s.Genetic_Diversity, borderColor: css("--c5"), yAxisID: "y2" },
+  ], { y: { min: 0, max: 100 }, extra: { y2: { position: "right", beginAtZero: true, grid: { display: false } } } });
+  chart("species", "line", g, r.species.map((sp, i) => ({
+    label: "Species " + sp, data: s[`Species_${sp}_Population`], borderColor: css(["--c2", "--c5", "--c1", "--c3"][i % 4]),
+    backgroundColor: css(["--c2", "--c5", "--c1", "--c3"][i % 4]) + "33", fill: true })), { zero: true });
+  chart("impact", "bar", g, [
+    { label: "Beneficial", data: s.Beneficial_Mutations, backgroundColor: css("--c1") },
+    { label: "Neutral", data: s.Neutral_Mutations, backgroundColor: css("--c4") },
+    { label: "Harmful", data: s.Harmful_Mutations, backgroundColor: css("--c3") },
+  ], { stacked: true, zero: true });
+
+  $("mutations").innerHTML = `<thead><tr><th>Gen</th><th>Organism</th><th>Type</th><th>Position</th><th>Before</th><th>After</th><th>Fitness Δ</th><th>Impact</th></tr></thead>
+    <tbody>${r.recent.map((m) => `<tr><td>${m.generation}</td><td>${esc(m.organism_id)}</td><td>${esc(m.mutation_type)}</td><td>${m.position}</td>
+      <td class="seq">${esc(m.original_sequence)}</td><td class="seq">${esc(m.modified_sequence)}</td>
+      <td>${m.fitness_delta > 0 ? "+" : ""}${(+m.fitness_delta).toFixed(2)}</td><td class="${esc(m.impact)}">${esc(m.impact)}${m.critical_hit ? " · critical" : ""}${m.frameshift ? " · frameshift" : ""}</td></tr>`).join("")}</tbody>`;
+}
+
+async function run() {
+  $("run").disabled = true;
+  $("status").textContent = "Simulating…";
+  await new Promise((r) => setTimeout(r, 30));
+  const params = {};
+  for (const k of ["population", "generations", "seed"]) params[k] = parseInt($(k).value, 10);
+  for (const k of ["mutation_rate", "fitness_threshold"]) params[k] = parseFloat($(k).value);
+  for (const k of ["selection_strategy", "environment_mode"]) params[k] = $(k).value;
+  params.allow_extinction = $("allow_extinction").checked;
+  try {
+    const t0 = performance.now();
+    py.globals.set("params_json", JSON.stringify(params));
+    const r = JSON.parse(py.runPython("simulate(params_json)"));
+    if (r.error) { $("status").textContent = r.error; }
+    else { render(r); $("status").textContent = `${params.generations} generations simulated in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; }
+  } catch (e) {
+    $("status").textContent = "Error: " + e.message.split("\n").slice(-2).join(" ");
+  }
+  $("run").disabled = false;
+}
+
+(async () => {
+  try {
+    const files = await fetch("files.json").then((r) => r.json());
+    py = await loadPyodide();
+    await py.loadPackage(["pandas", "micropip"]);
+    await py.pyimport("micropip").install("openpyxl");
+    await Promise.all(files.map(async (f) => {
+      const r = await fetch("app/" + f);
+      if (!r.ok) throw new Error("could not load " + f);
+      const dir = "/app/" + f.split("/").slice(0, -1).join("/");
+      py.FS.mkdirTree(dir);
+      py.FS.writeFile("/app/" + f, new Uint8Array(await r.arrayBuffer()));
+    }));
+    py.runPython(`
+import json, os, sys
+from dataclasses import replace
+sys.path.insert(0, "/app")
+os.chdir("/app")
+from config import DATASET_PATH, SimulationConfig
+from src.utils.data_loader import load_dataset
+from src.simulation.evolution_engine import EvolutionEngine
+
+DATASET = load_dataset(DATASET_PATH)
+
+def simulate(params_json):
+    p = json.loads(params_json)
+    if p["population"] < 2 or p["population"] > 1000 or p["generations"] < 1 or p["generations"] > 200:
+        return json.dumps({"error": "Use a population of 2 to 1,000 and 1 to 200 generations."})
+    if not 0 <= p["mutation_rate"] <= 1:
+        return json.dumps({"error": "The mutation rate must be between 0 and 1."})
+    config = replace(SimulationConfig(), population_size=p["population"], generations=p["generations"],
+                     mutation_rate=p["mutation_rate"], seed=p["seed"], fitness_threshold=p["fitness_threshold"],
+                     selection_strategy=p["selection_strategy"], environment_mode=p["environment_mode"],
+                     allow_extinction=p["allow_extinction"])
+    r = EvolutionEngine(config, DATASET).run()
+    s = r.generation_stats
+    species = sorted(c.split("_")[1] for c in s.columns if c.startswith("Species_") and c.endswith("_Population"))
+    alive = [sp for sp in species if s[f"Species_{sp}_Population"].iloc[-1] > 0]
+    m = r.mutation_history
+    total = len(m)
+    share = lambda k: round(100 * (m["impact"] == k).mean()) if total else 0
+    recent = m.tail(8).iloc[::-1].fillna("").to_dict("records")
+    for row in recent:
+        for k, v in row.items():
+            if hasattr(v, "item"):
+                row[k] = v.item()
+    return json.dumps({
+        "stats": {c: [x.item() if hasattr(x, "item") else x for x in s[c]] for c in s.columns},
+        "species": species,
+        "species_end": " and ".join(alive) if alive else "none (extinct)",
+        "mutations_total": total, "beneficial_share": share("Beneficial"), "harmful_share": share("Harmful"),
+        "rescued": int(r.total_rescued), "collapsed_at": r.collapsed_at, "recent": recent,
+    })
+`);
+    $("run").textContent = "Run simulation";
+    $("run").disabled = false;
+    $("run").onclick = run;
+    run();
+  } catch (e) {
+    $("status").textContent = "Could not start: " + e.message;
+  }
+})();
+</script>
+</body>
+</html>
