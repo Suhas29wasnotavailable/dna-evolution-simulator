@@ -1,5 +1,7 @@
 # Simulating DNA Evolution to Analyze Mutation Impact and Survival Dynamics
 
+[![tests](https://github.com/Suhas29wasnotavailable/dna-evolution-simulator/actions/workflows/tests.yml/badge.svg)](https://github.com/Suhas29wasnotavailable/dna-evolution-simulator/actions/workflows/tests.yml)
+
 Terminal-based evolutionary simulation, statistical analysis and survival prediction.
 Minor project, Department of Computer Science, MIT Bengaluru.
 

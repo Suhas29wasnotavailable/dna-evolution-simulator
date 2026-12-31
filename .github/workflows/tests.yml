@@ -1,0 +1,24 @@
+name: tests
+
+# Unit tests for the simulator and the inference methods. The inference tests check ABC and neural
+# ratio estimation against a Gaussian problem with a known posterior, so they run in seconds; the
+# full 20,000-simulation experiment (python main.py --sbi) stays local.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
