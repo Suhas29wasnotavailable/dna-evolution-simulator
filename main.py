@@ -61,8 +61,14 @@ def build_config(args: argparse.Namespace) -> SimulationConfig:
                      allow_extinction=args.allow_extinction)
     if config.population_size < 2 or config.generations < 1 or not 0 <= config.mutation_rate <= 1:
         raise ValueError("Need population >= 2, generations >= 1 and a mutation rate between 0 and 1")
-    if config.sequence_length < config.min_sequence_length:
-        raise ValueError(f"Sequence length must be at least {config.min_sequence_length}")
+    if not config.min_sequence_length <= config.sequence_length <= config.max_sequence_length:
+        raise ValueError(f"Sequence length must be between {config.min_sequence_length} and "
+                         f"{config.max_sequence_length}")
+    # Fitness is clamped to [min_fitness, max_fitness]. A threshold above the maximum passes no one,
+    # so every generation was refilled by the extinction rescue and the report described the rescue.
+    low, high = config.fitness.min_fitness, config.fitness.max_fitness
+    if not low <= config.fitness_threshold <= high:  # also used to score survival in the reports
+        raise ValueError(f"Fitness threshold must be between {low:g} and {high:g}")
     return config
 
 
