@@ -56,3 +56,15 @@ def test_length_limits_are_respected():
     for _ in range(5):
         engine.mutate(organism)
     assert len(organism.dna) >= config.min_sequence_length
+
+
+def test_insertions_never_exceed_the_maximum_length():
+    # A 3-base insertion at max_sequence_length - 1 used to reach max + 2.
+    config = SimulationConfig(mutation_rate=1.0, mutation_type_weights={"Insertion": 1.0})
+    for seed in range(50):
+        rng = random.Random(seed)
+        organism = Organism("X", "A", random_sequence(config.max_sequence_length - 6, rng))
+        engine = MutationEngine(config, rng)
+        for _ in range(3):
+            engine.mutate(organism)
+        assert all(len(m.modified_sequence) <= config.max_sequence_length for m in organism.mutations), seed

@@ -52,7 +52,10 @@ class MutationEngine:
             new = self.rng.choice([b for b in NUCLEOTIDES if b != original])
             after = substitute(before, position, new)
         elif kind == "Insertion":
-            indel_length = self.rng.choices((1, 2, 3), self.config.indel_length_weights)[0]
+            # Clamp to the room left, as deletions do: a 3-base insertion one base below the
+            # maximum used to overshoot it by two.
+            room = self.config.max_sequence_length - len(before)
+            indel_length = min(self.rng.choices((1, 2, 3), self.config.indel_length_weights)[0], room)
             position = self.rng.randrange(len(before) + 1)
             original = "-"
             new = "".join(self.rng.choices(NUCLEOTIDES, k=indel_length))
